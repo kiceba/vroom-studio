@@ -148,3 +148,82 @@ impl Drop for Turn {
         }
     }
 }
+
+/// Studio's main windows: (window, process id, title).
+pub fn studios() -> Vec<(isize, u32, String)> {
+    let mut windows: Vec<HWND> = Vec::new();
+    unsafe { EnumWindows(Some(collect), &mut windows as *mut _ as LPARAM) };
+    windows
+        .into_iter()
+        .filter(|w| unsafe { IsWindowVisible(*w) } != 0)
+        .filter_map(|w| {
+            let title = title(w);
+            if title != "Roblox Studio" && !title.ends_with(" - Roblox Studio") {
+                return None;
+            }
+            let mut process = 0u32;
+            unsafe { GetWindowThreadProcessId(w, &mut process) };
+            Some((w as isize, process, title))
+        })
+        .collect()
+}
+
+/// Asks a window to close, as its close button does: Studio asks the user about unsaved changes.
+pub fn close(window: isize) {
+    unsafe { PostMessageW(window as HWND, WM_CLOSE, 0, 0) };
+}
+
+/// Whether the process is still running.
+pub fn running(process: u32) -> bool {
+    use windows_sys::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};
+    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
+    unsafe {
+        let handle = OpenProcess(PROCESS_SYNCHRONIZE, 0, process);
+        if handle.is_null() {
+            return false;
+        }
+        let alive = WaitForSingleObject(handle, 0) == WAIT_TIMEOUT;
+        CloseHandle(handle);
+        alive
+    }
+}
+
+/// Where Studio is installed: the program the `roblox-studio:` links open.
+pub fn studio_program() -> Option<std::path::PathBuf> {
+    use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
+    let key: Vec<u16> = "Software\\Classes\\roblox-studio\\shell\\open\\command\0".encode_utf16().collect();
+    let mut text = vec![0u16; 1024];
+    let mut size = (text.len() * 2) as u32;
+    let status = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), null(), RRF_RT_REG_SZ, null_mut(), text.as_mut_ptr().cast(), &mut size)
+    };
+    if status != 0 {
+        return None;
+    }
+    let command = String::from_utf16_lossy(&text[..(size as usize / 2).saturating_sub(1)]);
+    let program = command.strip_prefix('"')?.split('"').next()?;
+    Some(program.into()).filter(|p: &std::path::PathBuf| p.exists())
+}
+
+/// The title of a popup the window's process shows while the window waits on it (a save prompt,
+/// a notice), if there is one.
+pub fn popup(window: isize) -> Option<String> {
+    let main = window as HWND;
+    if unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled(main) } != 0 {
+        return None;
+    }
+    let mut owner = 0u32;
+    unsafe { GetWindowThreadProcessId(main, &mut owner) };
+    let mut windows: Vec<HWND> = Vec::new();
+    unsafe { EnumWindows(Some(collect), &mut windows as *mut _ as LPARAM) };
+    let title = windows
+        .into_iter()
+        .filter(|w| *w != main && unsafe { IsWindowVisible(*w) } != 0)
+        .find(|w| {
+            let mut process = 0u32;
+            unsafe { GetWindowThreadProcessId(*w, &mut process) };
+            process == owner && !title(*w).is_empty()
+        })
+        .map(title);
+    Some(title.unwrap_or_else(|| "a popup".into()))
+}

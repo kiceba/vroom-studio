@@ -7,8 +7,12 @@
 //! a new one is started and the calls in flight are sent again. When Studio is opened again its
 //! `studio_id` changes; a call with the old one goes to the Studio that has the same place open.
 //!
+//! And it lets agents start, restart and quit Studio (`launch_studio`, `restart_studio`,
+//! `quit_studio`); closing leaves the save prompt to the user.
+//!
 //! The server to start is the command line, or the one that Studio installs.
 
+mod life;
 mod window;
 
 use std::collections::{HashMap, HashSet};
@@ -309,6 +313,17 @@ impl Proxy {
                 });
                 return;
             }
+            Some("tools/call") if [life::LAUNCH, life::RESTART, life::QUIT].contains(&name.as_str()) => {
+                let proxy = self.clone();
+                std::thread::spawn(move || {
+                    let result = match proxy.life(&name, &message["params"]["arguments"]) {
+                        Ok(text) => json!({"content": [{"type": "text", "text": text}], "isError": false}),
+                        Err(e) => json!({"content": [{"type": "text", "text": e}], "isError": true}),
+                    };
+                    proxy.to_client(&json!({"jsonrpc": "2.0", "id": message["id"], "result": result}));
+                });
+                return;
+            }
             Some("tools/call") if message["params"]["arguments"]["studio_id"].is_string() => {
                 let proxy = self.clone();
                 std::thread::spawn(move || proxy.studio_call(message));
@@ -588,6 +603,7 @@ impl Proxy {
                 }
                 drop(readonly);
                 add_tool(tools);
+                life::add_tools(tools);
             }
         }
         drop(lists);

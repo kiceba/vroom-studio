@@ -22,6 +22,22 @@ It also keeps agents working when Studio does not:
   call. Through the proxy only new lines come, a repeated line once with a count (`all: true` for
   everything): a second call went from 20 KB to 81 characters.
 
+Agents can also start and stop Studio:
+
+- `launch_studio`: a new Studio, on its start page, or straight into a place (`place_id`) or a
+  place file (`file_path`). It returns once that Studio is connected with the place open (about
+  15 s), with its `studio_id`.
+- `restart_studio`: closes a Studio and opens it again on the same place or file, for example so
+  it loads a plugin that was just installed (about 20 s). A place never saved comes back as the
+  start page.
+- `quit_studio`: closes a Studio.
+
+Closing works like Studio's close button. With unsaved changes Studio asks whether to save, and
+the **user** answers; the tool waits up to 2 minutes and then says what happened (closed, or
+Cancel). When another Studio popup is open, it says so at once instead of waiting.
+
+`test/mcp.py` talks MCP to the program, for trying tools by hand.
+
 | | Studio | here |
 | --- | --- | --- |
 | One view, empty place | 0.42 s | 0.15 s |
