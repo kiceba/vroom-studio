@@ -123,6 +123,7 @@ impl Turn {
     pub fn wait(studio: &str, limit: std::time::Duration) -> Option<Turn> {
         use windows_sys::Win32::Foundation::{CloseHandle, WAIT_ABANDONED, WAIT_OBJECT_0};
         use windows_sys::Win32::System::Threading::{CreateMutexW, WaitForSingleObject};
+        // The older name, so that older copies still take turns with this one.
         let name: Vec<u16> = format!("Local\\studio-mcp-{studio}\0").encode_utf16().collect();
         unsafe {
             let handle = CreateMutexW(null(), 0, name.as_ptr());

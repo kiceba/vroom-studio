@@ -1,5 +1,5 @@
 [package]
-name = "studio-mcp"
+name = "vroom-studio"
 version = "0.1.0"
 edition = "2024"
 
@@ -7,8 +7,9 @@ edition = "2024"
 
 [dependencies]
 base64 = "0.22"
+toml_edit = "0.23"
 jpeg-encoder = { version = "0.6", features = ["simd"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",

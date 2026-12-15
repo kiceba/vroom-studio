@@ -12,6 +12,7 @@
 //!
 //! The server to start is the command line, or the one that Studio installs.
 
+mod install;
 mod life;
 mod window;
 
@@ -25,7 +26,7 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use serde_json::{Value, json};
 
-const OWN: &str = "studio-mcp:";
+const OWN: &str = "vroom-studio:";
 const MANY: &str = "screen_captures";
 const VIEWS: usize = 24;
 const SILENT: &str = "Studio did not answer";
@@ -711,6 +712,26 @@ fn add_tool(tools: &mut Vec<Value>) {
 }
 
 fn main() {
+    match std::env::args().nth(1).as_deref() {
+        Some(what @ ("install" | "uninstall")) => {
+            if let Err(e) = install::run(what) {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+            return;
+        }
+        Some("--help" | "-h") => {
+            println!(
+                "vroom-studio {}: Roblox Studio's MCP server, quicker and steadier for agents.\n\n\
+                 vroom-studio install     copy to %LOCALAPPDATA%\\vroom and set up Claude Code, Codex and Cursor\n\
+                 vroom-studio uninstall   point them back at Studio's own server\n\
+                 vroom-studio [server...] run as the MCP server (what the clients start)",
+                env!("CARGO_PKG_VERSION")
+            );
+            return;
+        }
+        _ => {}
+    }
     window::prepare();
     let proxy = Arc::new(Proxy {
         launch: std::env::args().skip(1).collect(),

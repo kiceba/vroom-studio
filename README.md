@@ -1,4 +1,20 @@
-# studio-mcp
+# vroom-studio
+
+Roblox Studio's MCP server, quicker and steadier for AI agents. Part of the Vroom tools.
+
+## Install
+
+Download `vroom-studio.exe` from [Releases](https://github.com/kiceba/vroom-studio/releases) and run:
+
+    vroom-studio install
+
+It copies itself to `%LOCALAPPDATA%\vroom` and points the Roblox Studio server of Claude Code,
+Codex and Cursor at it (each config backed up first, as `<file>.bak-vroom-studio`). Start new
+sessions afterwards. `vroom-studio uninstall` points them back at Studio's own server.
+Studio needs "Enable Studio as MCP server" on, as for Studio's own server.
+
+## What it does
+
 
 A program that stands between an MCP client and Roblox Studio's MCP server, and
 makes screen captures quick and reliable. Studio answers only the last of several captures asked for
@@ -44,7 +60,4 @@ Cancel). When another Studio popup is open, it says so at once instead of waitin
 | 6 views at once, empty place | hangs | 0.87 s, or 0.58 s as one call |
 | 8 views, large place | 2.9 to 9.3 s | 1.0 to 1.2 s as one call |
 
-```
-cargo build --release
-claude mcp add Roblox_Studio -- <path>/studio-mcp.exe
-```
+Build it yourself with `cargo build --release`.

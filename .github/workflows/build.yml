@@ -1,4 +1,4 @@
-# Builds studio-mcp.exe on every push; a tag v* makes a release with studio-mcp-<version>-windows-x86_64.zip.
+# Builds vroom-studio.exe on every push; a tag v* makes a release with vroom-studio-<version>-windows-x86_64.zip.
 name: build
 on:
   push: { branches: [main], tags: ["v*"] }
@@ -16,8 +16,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
-          cp target/release/studio-mcp.exe .
-          7z a "studio-mcp-${GITHUB_REF_NAME#v}-windows-x86_64.zip" studio-mcp.exe LICENSE
+          cp target/release/vroom-studio.exe .
+          7z a "vroom-studio-${GITHUB_REF_NAME#v}-windows-x86_64.zip" vroom-studio.exe LICENSE
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/v')
-        with: { files: "studio-mcp-*.zip", generate_release_notes: true }
+        with: { files: "vroom-studio-*.zip", generate_release_notes: true }

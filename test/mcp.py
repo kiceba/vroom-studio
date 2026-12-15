@@ -1,4 +1,4 @@
-# Talks MCP to a studio-mcp.exe: python -u test/mcp.py <studio-mcp.exe> '[["tool", {args}], ...]'
+# Talks MCP to a vroom-studio.exe: python -u test/mcp.py <vroom-studio.exe> '[["tool", {args}], ...]'
 # An argument "$id" is the last studio_id an answer named.
 import json, subprocess, sys, threading, queue, time
 exe, calls = sys.argv[1], json.loads(sys.argv[2])
